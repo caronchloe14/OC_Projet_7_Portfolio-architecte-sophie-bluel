@@ -1,308 +1,759 @@
-# ALGORITHMES - ETAPES 1 -> Galerie de travaux + tri par catégories
+ALGORITHMES - ÉTAPE 1 : GALERIE DE TRAVAUX ET FILTRAGE PAR CATÉGORIE
 
-Ce fichier contient les algorithmes et le raisonnement utilisés pour construire les fonctionnalités du projet.
+Ce fichier décrit la logique utilisée dans gallery.js pour récupérer les travaux,
+construire la galerie principale et permettre leur filtrage par catégorie.
 
-[1. RÉCUPÉRER LES TRAVAUX DEPUIS L'API
-    Objectif :
-    Récupérer les travaux présents dans l'API afin de pouvoir les afficher sur le site.
 
-    Algorithme :
-    * Déclarer une variable globale "dataTravaux".
-    * Faire une requête GET vers l'API "/works".
-    * Attendre la réponse de l'API.
-    * Transformer la réponse en données JavaScript.
-    * Stocker les données reçues dans "dataTravaux".
-]
+1. IMPORTER LES FONCTIONS ET PRÉPARER LES ÉLÉMENTS DU DOM
 
-[2. AFFICHER LES TRAVAUX DANS LA GALERIE
-    Objectif :
-    Afficher tous les travaux récupérés depuis l'API dans la galerie.
+Objectif : disposer des fonctions API et des éléments HTML nécessaires.
 
-    Algorithme :
-    * Créer une fonction "afficherTravaux" qui reçoit une liste de travaux.
-    * Récupérer la galerie dans le HTML.
-    * Vider la galerie.
-    * Parcourir la liste des travaux reçue.
-    * Pour chaque travail :
+Algorithme :
+- Importer recupererTravaux et recupererCategories depuis api.js.
+- Déclarer dataTravaux avec let et l'initialiser avec un tableau vide.
+- Récupérer la section des filtres avec document.querySelector(".filters").
+- Récupérer la galerie principale avec document.querySelector(".gallery-portfolio").
 
-        * créer une figure.
-        * créer une image.
-        * donner à l'image l'URL du travail.
-        * créer une légende.
-        * donner à la légende le titre du travail.
-        * ajouter l'image à la figure.
-        * ajouter la légende à la figure.
-        * ajouter la figure à la galerie.
-]
+Remarque : dataTravaux sera remplie lorsque la récupération des travaux depuis l'API
+sera terminée. Elle contient la liste complète utilisée pour l'affichage et le filtrage.
 
-[3. RÉCUPÉRER LES CATÉGORIES DEPUIS L'API
-    Objectif :
-    Récupérer les catégories disponibles afin de créer les boutons de filtrage.
 
-    Algorithme :
+2. CONSTRUIRE L'AFFICHAGE DE LA GALERIE PRINCIPALE
 
-    * Faire une requête GET vers l'API "/categories".
-    * Attendre la réponse de l'API.
-    * Transformer la réponse en données JavaScript.
-    * Stocker les données reçues dans "categories".
-    * Le tableau "categories" contient directement les catégories fournies par l'API.
-    * Chaque élément du tableau contient notamment :
-        * un "id".
-        * un "name".
-]
+Fonction : afficherTravauxIndex(travauxAafficher)
 
-[4. CRÉER LE BOUTON "TOUS"
-    Objectif :
-    Créer un bouton permettant d'afficher tous les travaux.
-    
-    Algorithme :
-    * Récupérer la section des filtres dans le HTML.
-    * Créer un bouton.
-        * Donner au bouton le type "button".
-        * Donner au bouton le texte "Tous".
-        * Ajouter le bouton à la section des filtres.
-        * Ajouter un événement "click" au bouton.
+Objectif : afficher la liste de travaux reçue en paramètre.
 
-        * Lorsque le bouton est cliqué :
-            * récupérer tous les boutons de filtres.
-            * retirer la classe "active" de tous les boutons.
-            * ajouter la classe "active" au bouton "Tous".
-            * appeler "afficherTravaux".
-            * donner "dataTravaux" à la fonction.
+Algorithme :
+- Recevoir une liste de travaux dans le paramètre travauxAafficher.
+- Vider le contenu de sectionGallery avec innerHTML = "" afin d'éviter les doublons.
+- Parcourir travauxAafficher avec forEach.
+- Pour chaque travail :
+  - créer une balise figure ;
+  - créer une balise img ;
+  - affecter travail.imageUrl à la propriété src de l'image ;
+  - créer une balise figcaption ;
+  - affecter travail.title au texte de la légende ;
+  - ajouter la figure dans la galerie ;
+  - ajouter l'image et la légende dans la figure.
 
-    * La galerie affiche alors tous les travaux.
-]
+La fonction est exportée afin de pouvoir être importée et réutilisée dans un autre module.
 
-[5. CRÉER LES BOUTONS DES CATÉGORIES
-    Objectif :
-    Créer automatiquement un bouton pour chaque catégorie récupérée depuis l'API.
-    
-    Algorithme :
-    * Parcourir le tableau "categories".
-    * Pour chaque catégorie :
-        * créer un bouton.
-        * donner au bouton le type "button".
-        * donner au bouton le nom de la catégorie.
-        * ajouter le bouton à la section des filtres.
-        * ajouter un événement "click" au bouton.
 
-        * Lorsque le bouton d'une catégorie est cliqué :
-            * récupérer tous les boutons de filtres.
-            * retirer la classe "active" de tous les boutons.
-            * ajouter la classe "active" au bouton sélectionné.
-            * filtrer "dataTravaux".
-            * comparer l'id de la catégorie du travail avec l'id de la catégorie sélectionnée.
-            * conserver uniquement les travaux dont les deux id correspondent.
-            * stocker le résultat dans "travauxFiltres".
-            * appeler "afficherTravaux" avec "travauxFiltres".
-]
+3. GÉRER LE BOUTON DE FILTRE ACTIF
 
-[6. AFFICHER TOUS LES TRAVAUX
-    Objectif :
-    Afficher tous les travaux lorsque la page est chargée ou lorsque l'utilisateur clique sur "Tous".
+Fonction : activerFiltre(boutonActif)
 
-    Algorithme :
-    * Utiliser le tableau complet "dataTravaux".
-    * Appeler la fonction "afficherTravaux".
-    * Donner "dataTravaux" à la fonction.
-    * La fonction affiche tous les travaux dans la galerie.
-]
+Objectif : faire apparaître visuellement le bouton sélectionné.
 
-[7. FILTRER LES TRAVAUX PAR CATÉGORIE
-    Objectif :
-    Afficher uniquement les travaux appartenant à la catégorie sélectionnée.
+Algorithme :
+- Recevoir le bouton sélectionné dans le paramètre boutonActif.
+- Récupérer tous les boutons présents dans sectionFilters avec querySelectorAll.
+- Parcourir les boutons avec forEach.
+- Retirer la classe CSS active de chaque bouton.
+- Ajouter la classe CSS active au bouton reçu en paramètre.
 
-    Algorithme :
-    * L'utilisateur clique sur un bouton de catégorie.
-    * Récupérer l'id de la catégorie sélectionnée grâce à "categorie.id".
-    * Utiliser la méthode ".filter()" sur "dataTravaux".
-    * Pour chaque travail :
-        * récupérer l'id de sa catégorie avec "travail.category.id".
-        * comparer cet id avec l'id de la catégorie sélectionnée.
-        * si les deux id correspondent :
-            * conserver le travail dans le nouveau tableau.
 
-    * La méthode ".filter()" retourne un nouveau tableau appelé "travauxFiltres".
-    * Appeler la fonction "afficherTravaux".
-    * Donner "travauxFiltres" à la fonction.
-    * La galerie affiche uniquement les travaux de la catégorie sélectionnée.
-]
+4. CRÉER LE BOUTON « TOUS »
 
-[8. GESTION DU CLIC SUR "TOUS"
-    Objectif :
-    Revenir à l'affichage de tous les travaux.
-    
-    Algorithme :
-    * L'utilisateur clique sur le bouton "Tous".
-    * Récupérer la liste complète "dataTravaux".
-    * Retirer la classe "active" des autres boutons.
-    * Ajouter la classe "active" au bouton "Tous".
-    * Appeler "afficherTravaux".
-    * Donner "dataTravaux" à la fonction.
-    * La galerie affiche à nouveau tous les travaux.
-]
+Objectif : permettre de réafficher tous les travaux.
 
-[9. ORGANISATION GÉNÉRALE DU PROGRAMME
-    Ordre général :
+Algorithme :
+- Créer un élément button.
+- Définir son type à button.
+- Définir son texte à « Tous ».
+- Ajouter le bouton dans sectionFilters avec appendChild.
+- Ajouter un écouteur d'événement click.
+- Lors du clic :
+  - appeler activerFiltre en lui transmettant buttonTous ;
+  - appeler afficherTravauxIndex en lui transmettant dataTravaux.
 
-    * Récupérer les travaux depuis l'API "/works".
-    * Stocker les travaux dans "dataTravaux".
-    * Créer la fonction "afficherTravaux".
-    * Afficher tous les travaux au chargement.
-    * Récupérer les catégories depuis l'API "/categories".
-      * Stocker les catégories dans "categories".
-      * Créer le bouton "Tous".
-      * Créer les boutons des catégories.
-      * Ajouter les événements "click" aux boutons.
-    * Lorsqu'une catégorie est sélectionnée :
-      * retirer la classe "active" des autres boutons.
-      * ajouter la classe "active" au bouton sélectionné.
-      * filtrer les travaux.
-      * afficher uniquement les travaux correspondants.
-    * Lorsque "Tous" est sélectionné :
-        * retirer la classe "active" des autres boutons.
-        * ajouter la classe "active" au bouton "Tous".
-        * afficher à nouveau tous les travaux.
-]
+Résultat : la galerie affiche à nouveau tous les travaux.
 
-[10. LOGIQUE GÉNÉRALE DU FILTRAGE
 
-    La galerie ne doit pas être créée une fois pour chaque bouton.
+5. CRÉER LES BOUTONS DES CATÉGORIES ET GÉRER LEUR CLIC
 
-    Une seule fonction "afficherTravaux" est utilisée pour afficher
-    n'importe quelle liste de travaux.
+Fonction : afficherFiltres(categories)
 
-    Exemples :
+Objectif : créer un bouton pour chaque catégorie reçue depuis l'API et permettre
+à l'utilisateur de filtrer les travaux.
 
-    afficherTravaux(dataTravaux)
-    → affiche tous les travaux.
+Algorithme :
+- Recevoir le tableau des catégories dans le paramètre categories.
+- Créer le bouton « Tous » selon l'algorithme précédent.
+- Parcourir le tableau categories avec forEach.
+- Pour chaque categorie :
+  - créer un élément button ;
+  - définir son type à button ;
+  - définir son texte avec categorie.name ;
+  - ajouter le bouton dans sectionFilters ;
+  - ajouter un écouteur d'événement click.
+- Lors du clic sur un bouton de catégorie :
+  - appeler activerFiltre en lui transmettant le bouton sélectionné ;
+  - filtrer dataTravaux avec la méthode filter ;
+  - comparer travail.category.id avec categorie.id ;
+  - conserver les travaux dont les deux identifiants sont égaux ;
+  - stocker le nouveau tableau dans travauxFiltres ;
+  - appeler afficherTravauxIndex en lui transmettant travauxFiltres.
 
-    afficherTravaux(travauxFiltres)
-    → affiche uniquement les travaux filtrés.
+Résultat : seuls les travaux appartenant à la catégorie sélectionnée sont affichés.
 
-    Le bouton ne crée donc pas lui-même la galerie.
-    Il indique simplement quels travaux doivent être affichés.
 
-    La méthode ".filter()" permet de créer un nouveau tableau
-    contenant uniquement les travaux qui correspondent à la catégorie sélectionnée.
-]
+6. RÉCUPÉRER LES TRAVAUX ET AFFICHER LA GALERIE AU CHARGEMENT
 
-[11. RÉSUMÉ DU FONCTIONNEMENT
-    API "/works"
-    ↓
-    dataTravaux
-    ↓
-    afficherTravaux()
-    ↓
-    galerie
+Objectif : charger les projets depuis l'API et afficher la galerie initiale.
 
-    ```
-    API "/categories"
-    ↓
-    categories
-    ↓
-    création des boutons
-    ↓
-    événement "click"
-    ↓
-    comparaison des id de catégories
-    ↓
-    filtrage éventuel des travaux
-    ↓
-    afficherTravaux()
-    ↓
-    galerie
-]
+Algorithme :
+- Appeler recupererTravaux().
+- Lorsque la Promise est résolue :
+  - recevoir les travaux ;
+  - affecter les données reçues à dataTravaux ;
+  - appeler afficherTravauxIndex(dataTravaux).
+- En cas d'erreur, récupérer l'erreur avec catch et l'afficher dans la console.
 
-[12. VOCABULAIRE IMPORTANT
+
+7. RÉCUPÉRER LES CATÉGORIES ET CRÉER LES FILTRES
+
+Objectif : alimenter les boutons de filtrage avec les catégories de l'API.
+
+Algorithme :
+- Appeler recupererCategories().
+- Lorsque la Promise est résolue :
+  - recevoir le tableau categories ;
+  - appeler afficherFiltres(categories).
+- En cas d'erreur, récupérer l'erreur avec catch et l'afficher dans la console.
+
+Les deux récupérations (travaux et catégories) sont lancées séparément.
+
+
+8. LOGIQUE GÉNÉRALE DU FILTRAGE
+
+- dataTravaux contient la liste complète des travaux récupérés depuis l'API.
+- Le bouton « Tous » transmet cette liste complète à afficherTravauxIndex.
+- Un bouton de catégorie déclenche filter sur dataTravaux.
+- filter retourne un nouveau tableau, travauxFiltres, contenant uniquement les travaux
+  qui respectent la condition de comparaison des identifiants de catégorie.
+- afficherTravauxIndex reçoit ensuite ce nouveau tableau et reconstruit la galerie.
+- Le filtrage est réalisé côté Front-End, sans nouvel appel à l'API à chaque clic
+  et sans rechargement de la page.
+
+
+9. VOCABULAIRE IMPORTANT
+
 dataTravaux :
-Tableau contenant tous les travaux récupérés depuis l'API "/works".
+Tableau contenant les travaux récupérés depuis l'API /works.
 
 categories :
-Tableau contenant les catégories récupérées depuis l'API "/categories".
+Paramètre contenant les catégories récupérées depuis l'API /categories et transmis
+à afficherFiltres.
 
 travail :
-Un élément du tableau "dataTravaux".
+Un élément parcouru dans le tableau des travaux.
 
 categorie :
-Un élément du tableau "categories".
+Un élément parcouru dans le tableau des catégories.
 
-category.id :
-Identifiant de la catégorie d'un travail.
+travail.category.id :
+Identifiant de la catégorie associée à un travail.
 
-category.name :
-Nom de la catégorie d'un travail.
+categorie.id :
+Identifiant de la catégorie utilisée pour créer le bouton de filtre.
+
+categorie.name :
+Nom de la catégorie affiché dans le bouton.
 
 forEach :
-Permet de parcourir chaque élément d'un tableau.
+Méthode qui exécute une fonction pour chaque élément d'un tableau. Elle ne crée pas
+un nouveau tableau de résultats.
 
 filter :
-Permet de créer un nouveau tableau contenant uniquement les éléments
-qui respectent une condition.
+Méthode qui crée un nouveau tableau contenant les éléments qui respectent une condition.
 
 addEventListener :
-Permet de réagir à un événement, par exemple un clic.
+Méthode qui permet d'attacher une fonction à un événement, par exemple un clic.
 
 classList.add :
-Permet d'ajouter une classe CSS à un élément.
+Méthode qui ajoute une classe CSS à un élément.
 
 classList.remove :
-Permet de retirer une classe CSS d'un élément.
+Méthode qui retire une classe CSS d'un élément.
 
-fonction :
-Bloc de code réutilisable auquel on peut transmettre des données.
+createElement :
+Méthode qui crée un nouvel élément HTML.
 
-Paramètre et arguments :
+appendChild :
+Méthode qui ajoute un élément enfant à un élément parent dans le DOM.
 
-    Paramètre :
 
-    * Variable définie lors de la création d'une fonction.
-    * Il représente une valeur que la fonction attend de recevoir.
+10. PARAMÈTRE ET ARGUMENT
 
-    Exemple :
+Paramètre :
+Nom indiqué dans la définition d'une fonction. Il reçoit une valeur lors de l'appel.
 
-    ```
-    function afficherTravaux(travaux) {
-    }
-    ```
+Argument :
+Valeur transmise à une fonction lorsqu'elle est appelée.
 
-    Ici, "travaux" est le paramètre.
+Exemple :
 
-    Argument :
+function afficherTravauxIndex(travauxAafficher) {
+    // ...
+}
 
-    * Valeur donnée à une fonction lorsqu'on l'appelle.
-    * Cette valeur est reçue par le paramètre.
+Dans cet exemple, travauxAafficher est le paramètre.
 
-    Exemple :
+afficherTravauxIndex(dataTravaux);
 
-    ```
-    afficherTravaux(dataTravaux);
-    ```
+Dans cet appel, dataTravaux est l'argument transmis au paramètre travauxAafficher.
 
-    Ici, "dataTravaux" est l'argument.
 
-    À retenir :
+11. SCHÉMA RÉCAPITULATIF
 
-    ```
-    function afficherTravaux(travaux)
-                                ↑
-                            paramètre
+RÉCUPÉRATION DES TRAVAUX
+API /works
+    ↓
+recupererTravaux()
+    ↓
+dataTravaux
+    ↓
+afficherTravauxIndex(dataTravaux)
+    ↓
+Galerie principale
 
-    afficherTravaux(dataTravaux)
-                         ↑
-                        argument
-    ```
+RÉCUPÉRATION DES CATÉGORIES ET FILTRAGE
+API /categories
+    ↓
+recupererCategories()
+    ↓
+afficherFiltres(categories)
+    ↓
+Création des boutons
+    ↓
+Événement click
+    ↓
+activerFiltre(boutonActif)
+    ↓
+filter() sur dataTravaux (pour une catégorie)
+    ↓
+afficherTravauxIndex(travauxFiltres)
+    ↓
+Galerie principale
 
-    Le paramètre est la "place réservée".
-    L'argument est la valeur qu'on met dans cette place.
+Pour le bouton « Tous », afficherTravauxIndex reçoit directement dataTravaux.
 
-    Ainsi :
 
-    ```
-    travaux = dataTravaux
-    ```
+FIN DE L'ÉTAPE 1
 
-    à l'intérieur de la fonction.
-````
 
-]
+============================================================
+ÉTAPE 2 : CONNEXION ET AUTHENTIFICATION
+============================================================
+
+Fichier concerné : login.js
+
+Objectif : récupérer les identifiants saisis dans le formulaire, les envoyer à l'API,
+stocker le token renvoyé en cas de connexion réussie et rediriger l'utilisateur vers
+la page d'accueil.
+
+2.1. RÉCUPÉRER LES ÉLÉMENTS HTML DU FORMULAIRE
+
+Algorithme :
+- Récupérer le formulaire avec getElementById("login-form").
+- Récupérer le champ e-mail avec getElementById("email").
+- Récupérer le champ mot de passe avec getElementById("password").
+- Ajouter un écouteur d'événement submit au formulaire.
+
+2.2. RÉCUPÉRER LES IDENTIFIANTS SAISIS
+
+Algorithme :
+- Lors de la soumission du formulaire, empêcher le comportement natif avec preventDefault().
+- Lire la valeur du champ e-mail.
+- Lire la valeur du champ mot de passe.
+- Construire un objet identifiants contenant les propriétés email et password.
+
+2.3. ENVOYER LES IDENTIFIANTS À L'API
+
+Algorithme :
+- Effectuer une requête fetch() vers http://localhost:5678/api/users/login.
+- Utiliser la méthode POST.
+- Définir l'en-tête Content-Type à application/json.
+- Transformer l'objet identifiants en chaîne JSON avec JSON.stringify().
+- Transmettre cette chaîne dans la propriété body de la requête.
+- Attendre la réponse avec la Promise retournée par fetch().
+- Dans le premier then(), afficher dans la console le statut HTTP et la valeur de response.ok.
+- Vérifier response.ok.
+- Si response.ok vaut false, déclencher une erreur avec le message
+  « Adresse e-mail ou mot de passe incorrect. ».
+- Si response.ok vaut true, retourner response.json() pour lire les données renvoyées
+  par l'API et les convertir en données JavaScript.
+
+2.4. STOCKER LE TOKEN ET REDIRIGER L'UTILISATEUR
+
+Algorithme :
+- Dans le then() suivant, récupérer les données renvoyées par l'API dans le paramètre data.
+- Enregistrer data.token dans le localStorage sous la clé "token" avec setItem().
+- Rediriger l'utilisateur vers index.html avec window.location.href.
+
+2.5. GÉRER LES ERREURS DE CONNEXION
+
+Algorithme :
+- Ajouter un catch() à la chaîne de Promises.
+- Récupérer l'erreur dans le paramètre error.
+- Afficher error.message avec alert().
+
+Le catch() traite notamment l'erreur déclenchée lorsque response.ok vaut false,
+ainsi que les erreurs de réseau ou de traitement de la réponse qui rejettent la Promise.
+
+
+============================================================
+ÉTAPE 3 : AFFICHAGE DU MODE ÉDITION ET DÉCONNEXION
+============================================================
+
+Fichier concerné : index-logged-in.js
+
+Objectif : adapter l'interface de la page d'accueil selon la présence d'un token dans
+le localStorage et permettre à l'utilisateur de se déconnecter.
+
+3.1. RÉCUPÉRER LE TOKEN ET LES ÉLÉMENTS HTML
+
+Algorithme :
+- Récupérer la valeur associée à la clé "token" dans le localStorage avec getItem().
+- Récupérer le lien de connexion/déconnexion avec getElementById("login-link").
+- Récupérer le bandeau d'édition avec getElementById("bandeau-edition").
+- Récupérer la section des filtres avec querySelector(".filters").
+- Récupérer le bloc du titre du portfolio avec querySelector(".portfolio-title").
+- Récupérer le bouton « Modifier » avec getElementById("modify").
+
+3.2. AFFICHER L'INTERFACE LORSQU'UN TOKEN EST PRÉSENT
+
+Algorithme :
+- Vérifier si token contient une valeur.
+- Si le token est présent :
+  - remplacer le texte du lien de navigation par « logout » ;
+  - afficher le bandeau d'édition avec display = "block" ;
+  - masquer les boutons de filtres avec display = "none" ;
+  - régler la marge basse de .portfolio-title à 5em ;
+  - afficher le bouton « Modifier » avec display = "inline".
+
+Remarque : dans ce fichier, la condition vérifie la présence d'une valeur dans le
+localStorage. Elle ne réalise pas elle-même une nouvelle vérification de validité du
+token auprès de l'API.
+
+3.3. GÉRER LA DÉCONNEXION
+
+Algorithme :
+- Lorsque le token est présent, ajouter un écouteur d'événement click au lien logout.
+- Au clic, empêcher la navigation prévue par le lien avec preventDefault().
+- Supprimer la clé "token" du localStorage avec removeItem().
+- Rediriger l'utilisateur vers index.html avec window.location.href.
+
+3.4. AFFICHER L'INTERFACE LORSQU'AUCUN TOKEN N'EST PRÉSENT
+
+Algorithme :
+- Si token ne contient pas de valeur :
+  - définir le texte du lien de navigation à « login » ;
+  - masquer le bandeau d'édition avec display = "none" ;
+  - afficher les filtres avec display = "flex" ;
+  - masquer le bouton « Modifier » avec display = "none".
+
+La condition permet donc de présenter une interface publique lorsque le token est absent
+et une interface de gestion lorsque le token est présent.
+
+Point de compréhension : le masquage du bouton « Modifier » et des filtres adapte
+l'interface. La protection réelle des opérations sensibles reste également assurée par
+les vérifications d'authentification effectuées côté API lors des requêtes protégées.
+
+
+============================================================
+ÉTAPE 4 : OUVERTURE, NAVIGATION ET FERMETURE DE LA MODALE
+============================================================
+
+Fichier concerné : modal.js
+
+Objectif : permettre à l'utilisateur connecté d'ouvrir la modale, de naviguer entre
+la galerie de gestion et le formulaire d'ajout, puis de fermer la modale.
+
+4.1. OUVRIR LA MODALE
+
+Algorithme :
+- Récupérer le bouton « Modifier » et le conteneur général de la modale.
+- Ajouter un écouteur d'événement click au bouton « Modifier ».
+- Lors du clic :
+  - afficher le fond et la fenêtre de la modale avec display = "flex" ;
+  - mettre aria-hidden à "false".
+
+4.2. AFFICHER LES TRAVAUX DANS LA GALERIE DE LA MODALE
+
+Fonction : afficherTravauxModal(travauxAafficher)
+
+Algorithme :
+- Recevoir une liste de travaux en paramètre.
+- Vider le conteneur de la galerie de la modale.
+- Parcourir les travaux avec forEach().
+- Pour chaque travail :
+  - créer une figure ;
+  - créer une image et renseigner son URL avec travail.imageUrl ;
+  - renseigner le texte alternatif de l'image avec travail.title ;
+  - créer un bouton de suppression ;
+  - créer l'icône de poubelle et l'ajouter au bouton ;
+  - appeler supprimerTravaux() en transmettant le bouton et l'identifiant du travail ;
+  - ajouter la figure au conteneur de la galerie ;
+  - ajouter l'image et le bouton à la figure.
+
+4.3. PASSER À LA VUE « AJOUT DE PHOTO »
+
+Algorithme :
+- Récupérer le bouton « Ajouter une photo ».
+- Ajouter un écouteur d'événement click.
+- Lors du clic :
+  - ajouter la classe CSS vue-ajout à la fenêtre de la modale ;
+  - afficher la flèche de retour.
+- La classe vue-ajout déclenche la transition CSS entre les deux vues.
+
+4.4. REVENIR À LA GALERIE
+
+Algorithme :
+- Récupérer le bouton de retour.
+- Ajouter un écouteur d'événement click.
+- Lors du clic :
+  - retirer la classe CSS vue-ajout ;
+  - masquer la flèche de retour ;
+  - appeler reinitialiserFormulaireAjout() pour vider et réinitialiser le formulaire.
+
+4.5. FERMER LA MODALE
+
+Fonction : fermerModal()
+
+Algorithme :
+- Retirer la classe vue-ajout pour revenir à la vue galerie.
+- Masquer la flèche de retour.
+- Redonner le focus au bouton « Modifier » avec focus().
+- Masquer la modale avec display = "none".
+- Mettre aria-hidden à "true".
+- Réinitialiser le formulaire d'ajout.
+
+La fonction fermerModal() est appelée dans trois situations :
+- clic sur la croix de fermeture ;
+- clic à l'extérieur de la fenêtre blanche, mais à l'intérieur du fond de modale ;
+- appui sur la touche Échap lorsque la modale est ouverte.
+
+
+============================================================
+ÉTAPE 5 : AJOUTER UN TRAVAIL
+============================================================
+
+Fichier concerné : modal-add-work.js
+
+Objectif : récupérer une image, un titre et une catégorie, puis envoyer le nouveau
+travail à l'API sans recharger la page.
+
+5.1. RÉCUPÉRER LES ÉLÉMENTS DU FORMULAIRE
+
+Algorithme :
+- Récupérer le champ de sélection de fichier.
+- Récupérer l'élément d'aperçu de l'image.
+- Récupérer le conteneur d'upload.
+- Récupérer le formulaire d'ajout.
+- Récupérer le champ titre.
+- Récupérer le menu déroulant des catégories.
+- Récupérer le message de retour et le bouton Valider.
+- Déclarer urlApercu pour conserver l'URL temporaire de l'image sélectionnée.
+
+5.2. SÉLECTIONNER ET VÉRIFIER UNE IMAGE
+
+Algorithme :
+- Ajouter un écouteur d'événement change au champ de fichier.
+- Récupérer le premier fichier sélectionné.
+- Si aucun fichier n'est sélectionné, arrêter le traitement.
+- Vérifier que le type MIME est image/jpeg ou image/png.
+- Si le format n'est pas accepté :
+  - afficher une alerte ;
+  - vider le champ de fichier ;
+  - arrêter le traitement.
+- Vérifier que la taille du fichier ne dépasse pas 4 Mo.
+- Si le fichier dépasse la limite :
+  - afficher une alerte ;
+  - vider le champ de fichier ;
+  - arrêter le traitement.
+- Si une ancienne URL d'aperçu existe, la libérer avec URL.revokeObjectURL().
+- Créer une nouvelle URL temporaire avec URL.createObjectURL(fichier).
+- Affecter cette URL à la propriété src de l'image d'aperçu.
+- Afficher l'aperçu.
+- Ajouter la classe image-selectionnee au conteneur d'upload.
+
+5.3. RÉCUPÉRER LES CATÉGORIES POUR LE MENU DÉROULANT
+
+Algorithme :
+- Appeler recupererCategories().
+- Lorsque les catégories sont reçues :
+  - parcourir le tableau avec forEach() ;
+  - créer une option pour chaque catégorie ;
+  - renseigner la valeur de l'option avec categorie.id ;
+  - renseigner son texte avec categorie.name ;
+  - ajouter l'option au select.
+- En cas d'erreur, afficher l'erreur dans la console.
+
+5.4. PRÉPARER LES INFORMATIONS DU NOUVEAU TRAVAIL
+
+Fonction : recupererFichierTitreCategorie()
+
+Objectif : rassembler les trois informations nécessaires à l'ajout.
+
+Algorithme :
+- Récupérer le titre saisi et supprimer les espaces inutiles avec trim().
+- Récupérer la valeur sélectionnée dans le menu déroulant des catégories.
+- Récupérer le premier fichier sélectionné.
+- Retourner un objet contenant les propriétés titre, categorie et fichier.
+
+5.5. ACTIVER OU DÉSACTIVER LE BOUTON VALIDER
+
+Fonction : actualiserEtatBouton()
+
+Algorithme :
+- Vérifier que le titre, après trim(), n'est pas vide.
+- Vérifier qu'une catégorie a été sélectionnée.
+- Vérifier qu'un fichier est présent dans le champ de sélection.
+- Si les trois conditions sont remplies, activer le bouton Valider.
+- Sinon, désactiver le bouton Valider.
+- Écouter les événements input et change du formulaire pour réévaluer son état.
+- Appeler également actualiserEtatBouton() après la réinitialisation du formulaire.
+
+Le bouton ne peut donc être activé que lorsque le titre, la catégorie et le fichier
+sont renseignés. Les attributs required du titre et de la catégorie sont conservés.
+
+5.6. ENVOYER LE NOUVEAU TRAVAIL À L'API
+
+Algorithme :
+- Ajouter un écouteur d'événement submit au formulaire.
+- Empêcher le rechargement natif de la page avec preventDefault().
+- Effacer un éventuel ancien message de retour.
+- Appeler recupererFichierTitreCategorie() pour rassembler les données.
+- Créer un objet FormData.
+- Ajouter le fichier avec la clé image.
+- Ajouter le titre avec la clé title.
+- Ajouter l'identifiant de catégorie avec la clé category.
+- Récupérer le token depuis le localStorage.
+- Envoyer une requête POST vers l'API /works.
+- Ajouter l'en-tête Authorization avec le token Bearer.
+- Transmettre le FormData dans le corps de la requête.
+- Vérifier response.ok.
+- Si la réponse HTTP n'est pas correcte, déclencher une erreur.
+- Si la réponse est correcte, convertir la réponse en JSON avec response.json().
+- Lorsque l'ajout est confirmé :
+  - réinitialiser le formulaire ;
+  - afficher le message de succès ;
+  - appeler mettreAJourGaleries() pour actualiser les affichages.
+- En cas d'erreur :
+  - afficher l'erreur dans la console ;
+  - afficher un message d'erreur à l'utilisateur ;
+  - conserver les champs du formulaire pour lui permettre de corriger ou réessayer.
+
+Important : ne pas définir manuellement Content-Type pour cette requête FormData.
+Le navigateur ajoute lui-même le type de contenu et la délimitation multipart nécessaires.
+
+5.7. RÉINITIALISER LE FORMULAIRE
+
+Fonction exportée : reinitialiserFormulaireAjout()
+
+Algorithme :
+- Réinitialiser les champs du formulaire avec reset().
+- Si une URL temporaire d'aperçu existe, la libérer avec URL.revokeObjectURL().
+- Remettre urlApercu à null.
+- Retirer la source de l'image d'aperçu et masquer cette image.
+- Retirer la classe image-selectionnee du conteneur d'upload.
+- Effacer le message de retour.
+- Désactiver à nouveau le bouton Valider en appelant actualiserEtatBouton().
+
+
+============================================================
+ÉTAPE 6 : SUPPRIMER UN TRAVAIL
+============================================================
+
+Fichier concerné : modal-delete-work.js
+
+Fonction exportée : supprimerTravaux(boutonSupprimer, idTravail)
+
+Objectif : supprimer le travail associé au bouton poubelle sélectionné.
+
+Algorithme :
+- Recevoir le bouton de suppression et l'identifiant du travail en paramètres.
+- Ajouter un écouteur d'événement click au bouton reçu.
+- Au clic :
+  - récupérer le token d'authentification dans le localStorage ;
+  - lancer une requête fetch vers l'URL du travail, avec son identifiant ;
+  - utiliser la méthode HTTP DELETE ;
+  - ajouter l'en-tête Authorization avec le token Bearer.
+- Vérifier la réponse HTTP avec response.ok.
+- Si la réponse n'est pas correcte, déclencher une erreur.
+- Si la suppression est confirmée, appeler mettreAJourGaleries().
+- En cas d'erreur, récupérer l'erreur avec catch(), l'afficher dans la console
+  et ne pas annoncer que la suppression a réussi.
+
+L'identifiant est transmis depuis modal.js au moment de la création de chaque bouton :
+- parcourir les travaux affichés dans la modale ;
+- créer un bouton de suppression pour chaque travail ;
+- appeler supprimerTravaux(boutonSupprimer, travail.id).
+
+Dans modal-delete-work.js, idTravail est le paramètre qui reçoit la valeur travail.id.
+
+
+============================================================
+ÉTAPE 7 : ACTUALISER LES DEUX GALERIES
+============================================================
+
+Fichier concerné : update-galleries.js
+
+Fonction : mettreAJourGaleries()
+
+Objectif : récupérer la liste actualisée des travaux après un ajout ou une suppression,
+puis redemander aux deux fonctions d'affichage de reconstruire leurs galeries.
+
+Algorithme :
+- Appeler recupererTravaux() pour récupérer la liste actualisée depuis l'API.
+- Attendre la résolution de la Promise.
+- Recevoir le nouveau tableau de travaux.
+- Appeler afficherTravauxIndex() en lui transmettant ce tableau.
+- Appeler afficherTravauxModal() en lui transmettant le même tableau.
+- Retourner la Promise de recupererTravaux() afin que l'appelant puisse suivre
+  l'opération et gérer une éventuelle erreur.
+
+La fonction est appelée après la confirmation d'un ajout et après la confirmation
+d'une suppression.
+
+Résultat attendu : les deux affichages sont reconstruits à partir de la même liste,
+sans rechargement de la page.
+
+POINT DE CONTRÔLE IMPORTANT : dans gallery.js, dataTravaux est une variable locale au
+module. Le simple appel à afficherTravauxIndex(nouveauxTravaux) met à jour le DOM,
+mais ne remplace pas automatiquement dataTravaux. Pour que les filtres utilisent
+également les nouveaux travaux après un ajout ou une suppression, il faut vérifier
+que le mécanisme actuel met bien à jour cette variable dans gallery.js. Cette mise
+à jour ne doit pas être supposée si elle n'est pas réalisée explicitement.
+
+
+============================================================
+ÉTAPE 8 : MÉTHODES ET NOTIONS UTILISÉES DANS LE PROJET
+============================================================
+
+fetch()
+Fonction permettant d'effectuer une requête HTTP vers une ressource, par exemple l'API.
+Elle retourne une Promise.
+
+GET
+Méthode HTTP utilisée pour récupérer des données. C'est la méthode par défaut de fetch()
+si aucune méthode n'est précisée.
+
+POST
+Méthode HTTP utilisée ici pour envoyer les informations d'un nouveau travail à l'API
+et pour transmettre les identifiants lors de la connexion.
+
+DELETE
+Méthode HTTP utilisée pour demander la suppression d'un travail identifié dans l'URL.
+
+Promise
+Objet représentant le résultat futur d'une opération asynchrone.
+
+then()
+Méthode qui permet de poursuivre le traitement lorsque la Promise précédente est résolue.
+
+catch()
+Méthode qui permet de traiter une erreur rejetée dans la chaîne de Promises.
+
+response.ok
+Propriété booléenne qui indique si le statut HTTP de la réponse se situe dans la plage 200-299.
+Une réponse HTTP 400 ou 500 ne déclenche pas automatiquement catch() avec fetch().
+Il faut vérifier response.ok et déclencher une erreur si nécessaire.
+
+response.json()
+Méthode qui lit le corps de la réponse et le convertit en données JavaScript.
+Elle retourne une Promise.
+
+FormData
+Objet permettant de construire des données de formulaire, notamment pour envoyer un fichier
+et des champs texte dans une requête multipart/form-data.
+
+localStorage
+Stockage du navigateur permettant de conserver une valeur entre les pages et les rechargements.
+Dans le projet, il est utilisé pour conserver le token d'authentification.
+
+Authorization: Bearer
+En-tête HTTP utilisé pour transmettre le token aux routes qui nécessitent une authentification.
+
+createObjectURL()
+Méthode qui crée une URL temporaire permettant d'afficher localement un fichier sélectionné.
+
+revokeObjectURL()
+Méthode qui libère une URL temporaire créée avec createObjectURL().
+
+reset()
+Méthode qui réinitialise les champs d'un formulaire.
+
+preventDefault()
+Méthode qui empêche le comportement natif d'un événement. Elle est utilisée ici pour éviter
+le rechargement de la page lors de la soumission des formulaires.
+
+export
+Mot-clé qui rend une fonction ou une valeur accessible depuis un autre module.
+
+import
+Mot-clé qui permet d'utiliser dans un module une fonction ou une valeur exportée par un autre module.
+
+
+============================================================
+ÉTAPE 9 : GIT ET GITHUB
+============================================================
+
+Objectif : conserver un historique des modifications et publier le travail sur son dépôt distant.
+
+Algorithme de travail :
+- Récupérer le projet et disposer d'un dépôt Git local.
+- Configurer le dépôt distant personnel sous le nom origin.
+- Créer des branches fonctionnelles pour isoler les différentes parties du développement.
+- Modifier et tester une fonctionnalité.
+- Ajouter les fichiers concernés à l'index avec git add.
+- Créer un commit avec git commit et un message décrivant la modification.
+- Envoyer les commits sur GitHub avec git push.
+- Intégrer les développements terminés dans la branche principale master.
+
+Commandes importantes :
+
+git status
+Affiche l'état du répertoire de travail et de l'index.
+
+git branch
+Affiche les branches locales.
+
+git remote -v
+Affiche les adresses des dépôts distants configurés.
+
+git add <fichier>
+Ajoute les modifications d'un fichier à l'index en vue du commit.
+
+git commit -m "Message"
+Enregistre les modifications présentes dans l'index dans l'historique Git.
+
+git push
+Envoie les commits vers le dépôt distant.
+
+git pull
+Récupère les modifications du dépôt distant et les intègre à la branche locale.
+
+git merge
+Intègre les changements d'une branche dans la branche courante.
+
+Dans ce projet, les branches fonctionnelles utilisées sont notamment :
+- feature/page-travaux ;
+- feature/page-login ;
+- feature/mode-edition ;
+- feature/modale.
+
+La branche master a ensuite été mise à jour avec les développements de feature/modale.
+
+
+============================================================
+FIN DU DOCUMENT
+============================================================
+
+Ce document décrit les algorithmes et les choix techniques du projet Sophie Bluel.
+Il sert de support de compréhension et de préparation à la soutenance.
+Les détails précis d'une fonction doivent toujours être vérifiés dans le fichier JavaScript
+correspondant avant d'être présentés comme une description ligne par ligne.
