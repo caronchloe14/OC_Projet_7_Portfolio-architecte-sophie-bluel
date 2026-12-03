@@ -5,6 +5,7 @@
 import { recupererTravaux, recupererCategories } from "./api.js";
 let dataTravaux = []; // On conserve les travaux récupérés dans une variable, elle sera utilisée pour afficher et filtrer les travaux.
 
+
 // On récupère nos éléments HTML
 const sectionFilters = document.querySelector(".filters"); // La section qui contiendra les boutons de filtres.
 const sectionGallery = document.querySelector(".gallery-portfolio"); // La section qui va contenir la galerie
@@ -68,6 +69,9 @@ function afficherFiltres(categories) { // On récupère les catégories et on cr
         // On active le bouton filtre
         activerFiltre(buttonTous)
 
+        console.log("Catégorie sélectionnée : Toutes");
+        console.log("Nombre total de travaux affichés :", dataTravaux.length);
+
         // On réaffiche l'ensemble des travaux.
         afficherTravauxIndex(dataTravaux);
     });
@@ -94,6 +98,16 @@ function afficherFiltres(categories) { // On récupère les catégories et on cr
                 return travail.category.id === categorie.id;
             });
 
+            console.log("Catégorie sélectionnée :", categorie.name);
+            console.log("ID catégorie du bouton :", categorie.id);
+            console.log("ID catégories des travaux affichés :", travauxFiltres.map(travail => travail.category.id));
+
+            //console.log("Catégorie sélectionnée :", categorie.name);
+            //console.log("ID de la catégorie :", categorie.id);
+            //console.log("Travaux correspondants :", travauxFiltres);
+            //console.log("Nombre de travaux affichés :", travauxFiltres.length);
+
+
             // On affiche uniquement les travaux filtrés.
                 afficherTravauxIndex(travauxFiltres);
         });
@@ -118,6 +132,7 @@ recupererCategories()
     .then(categories => {
         afficherFiltres(categories);
     })
+
     .catch(error => {
         console.error("Impossible de récupérer les catégories :", error);
     });
